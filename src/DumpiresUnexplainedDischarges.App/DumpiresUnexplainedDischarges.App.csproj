@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The WinExe Skyline launches. AssemblyName MUST match the Command in tool-inf (<AssemblyName>.exe)
+         and the <ToolName>.properties filename. -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>DumpiresUnexplainedDischarges</AssemblyName>
+    <RootNamespace>DumpiresUnexplainedDischarges.App</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DumpiresUnexplainedDischarges.Core\DumpiresUnexplainedDischarges.Core.csproj" />
+    <ProjectReference Include="..\DumpiresUnexplainedDischarges.Skyline\DumpiresUnexplainedDischarges.Skyline.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Skyline tool manifest: copied next to the exe and staged into the tool zip. -->
+    <None Include="tool-inf\info.properties" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tool-inf\DumpiresUnexplainedDischarges.properties" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Default DIA-Umpire settings (the lab's optimized umpire-se-v36-optimized2026_0512.params). -->
+    <None Include="dia-umpire-se-default.params" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tool-inf\DumpiresUnexplainedDischarges.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
