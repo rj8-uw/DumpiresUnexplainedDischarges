@@ -84,6 +84,16 @@ public class DocumentWorkflowTests : IDisposable
     public void DefaultRunName(string input, string expected) =>
         Assert.Equal(expected, DocumentWorkflow.DefaultRunName(input));
 
+    [Theory]
+    [InlineData("D_2026_Nov2026_", @"C:\x\other.sky", "D_2026_Nov2026")]
+    [InlineData("run__", @"C:\x\other.sky", "run")]
+    [InlineData(" run ", @"C:\x\other.sky", "run")]
+    [InlineData("", @"C:\x\D_2026_Nov2026_peptides.sky", "D_2026_Nov2026")]
+    [InlineData("", @"C:\x\D_2026_Nov2026_.sky", "D_2026_Nov2026")]
+    [InlineData("_", @"C:\x\doc.sky", "doc")]
+    public void RunNameDropsTrailingUnderscore(string given, string diann, string expected) =>
+        Assert.Equal(expected, DocumentWorkflow.RunName(given, diann));
+
     [Fact]
     public void PrepareDefaults()
     {

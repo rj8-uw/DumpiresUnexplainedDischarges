@@ -10,7 +10,7 @@ namespace DumpiresUnexplainedDischarges.Core;
 public sealed class SkylineImportSettings
 {
     public bool Enabled { get; set; } = true;
-    /// <summary>Where the open document is saved; empty = &lt;output folder&gt;\&lt;run name&gt;_features.sky.</summary>
+    /// <summary>Where the open document is saved; empty = &lt;output folder&gt;\&lt;run name&gt;_GPF_features.sky.</summary>
     public string DocumentPath { get; set; } = "";
     /// <summary>--import-replicate-name</summary>
     public string ReplicateName { get; set; } = "GPF";
@@ -35,7 +35,7 @@ public sealed class SkylineImportSettings
     private static string F(double v) => v.ToString("R", CultureInfo.InvariantCulture);
 
     public static string DefaultDocumentPath(string outputFolder, string runName) =>
-        Path.Combine(outputFolder, runName + "_features.sky");
+        Path.Combine(outputFolder, runName + "_GPF_features.sky");
 
     public string ResolveDocumentPath(string outputFolder, string runName)
     {

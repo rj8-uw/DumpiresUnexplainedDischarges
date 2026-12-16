@@ -93,7 +93,7 @@ public partial class MainWindow : Window
         Header(RunPanel, "Output");
         PathRow(RunPanel, "Output folder", () => _settings.OutputFolder, v => _settings.OutputFolder = v, folder: true,
                 "Empty = <Feature Detection document folder>\\unidentified_features");
-        TextRow(RunPanel, "Run name", () => _settings.RunName, v => _settings.RunName = v, "Prefix of every output file; empty = DIA-NN document name (without _peptides).");
+        TextRow(RunPanel, "Run name", () => _settings.RunName, v => _settings.RunName = v, "Prefix of every output file (a trailing _ is dropped); empty = DIA-NN document name (without _peptides).");
         CheckRow(RunPanel, "Write the iso-center mzML (window-centre precursors, for Comet)", () => _settings.WriteIsoCenterMzml, v => _settings.WriteIsoCenterMzml = v);
         CheckRow(RunPanel, "Write Stage 1-2 diagnostic reports (large CSVs)", () => _settings.WriteDiagnosticReports, v => _settings.WriteDiagnosticReports = v);
 
@@ -138,7 +138,7 @@ public partial class MainWindow : Window
         Header(ImportPanel, "Skyline document");
         CheckRow(ImportPanel, "Set up the open Skyline document and import the GPF files as one replicate", () => im.Enabled, v => im.Enabled = v);
         PathRow(ImportPanel, "Save the document as", () => im.DocumentPath, v => im.DocumentPath = v, folder: false,
-                "Empty = <output folder>\\<run name>_features.sky. The open document must be blank (File > New); Run saves it under this name.",
+                "Empty = <output folder>\\<run name>_GPF_features.sky. The open document must be blank (File > New); Run saves it under this name.",
                 "Skyline document (*.sky)|*.sky", save: true);
         TextRow(ImportPanel, "Replicate name", () => im.ReplicateName, v => im.ReplicateName = v, "All GPF files are imported into this one replicate.");
 

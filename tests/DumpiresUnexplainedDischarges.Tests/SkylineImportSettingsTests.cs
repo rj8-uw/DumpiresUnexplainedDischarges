@@ -46,7 +46,7 @@ public class SkylineImportSettingsTests
     }
 
     [Theory]
-    [InlineData("", @"C:\out\run_features.sky")]
+    [InlineData("", @"C:\out\run_GPF_features.sky")]
     [InlineData(@"D:\x\mine", @"D:\x\mine.sky")]
     [InlineData(@"D:\x\mine.sky", @"D:\x\mine.sky")]
     public void DocumentPath(string given, string expected) =>

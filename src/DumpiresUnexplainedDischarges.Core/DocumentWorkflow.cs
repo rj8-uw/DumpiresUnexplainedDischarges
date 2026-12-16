@@ -54,12 +54,24 @@ public sealed class DocumentWorkflow
         if (!File.Exists(paramsFile)) throw new FileNotFoundException($"DIA-Umpire params file not found: {paramsFile}");
         string outDir = t.OutputFolder.Length > 0 ? t.OutputFolder
                       : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(feat))!, "unidentified_features");
-        string name = t.RunName.Length > 0 ? t.RunName : DefaultRunName(diann);
+        string name = RunName(t.RunName, diann);
         return new Plan(diann, feat, outDir, name, files, skylineDir, paramsFile, warnings);
     }
 
     /// <summary>The feature blib the run writes (the library the Skyline import adds).</summary>
     public static string FeatureBlibPath(Plan plan) => Path.Combine(plan.OutputFolder, plan.RunName + "_unknown_features.blib");
+
+    /// <summary>
+    /// The run name: the one given, else the DIA-NN input's name; without a trailing underscore, because every
+    /// output file name adds its own ("run_" would give "run__unknown_features.blib").
+    /// </summary>
+    public static string RunName(string given, string diannInput)
+    {
+        string name = given.Trim().TrimEnd('_');
+        if (name.Length == 0) name = DefaultRunName(diannInput).TrimEnd('_');
+        if (name.Length == 0) throw new InvalidOperationException("The run name is empty: type one on the Run tab.");
+        return name;
+    }
 
     /// <summary>The DIA-NN input's name without extension (and without a trailing _peptides).</summary>
     public static string DefaultRunName(string diannInput)
