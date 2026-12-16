@@ -57,7 +57,7 @@ public class DocumentWorkflowTests : IDisposable
         var d = Sky("dn.sky", @"C:\raw\a.mzML", @"C:\raw\c.mzML");
         var (_, warnings) = DocumentWorkflow.DataFiles(f, d);
         string w = Assert.Single(warnings);
-        Assert.Contains("Only in Feature Detection: b.mzML", w);
+        Assert.Contains("Only in MS1 Feature Detection: b.mzML", w);
         Assert.Contains("Only in DIA-NN: c.mzML", w);
     }
 

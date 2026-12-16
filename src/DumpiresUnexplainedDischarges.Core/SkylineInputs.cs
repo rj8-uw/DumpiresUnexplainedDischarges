@@ -149,7 +149,7 @@ public static class ExternalTools
 {
     /// <summary>Run a program, streaming each output line to log; throws on non-zero exit or cancel.</summary>
     public static int Run(string exe, IEnumerable<string> args, Action<string>? log, CancellationToken cancel,
-                          Func<string, bool>? keepLine = null)
+                          Func<string, bool>? keepLine = null, TimeSpan? timeout = null)
     {
         var psi = new ProcessStartInfo(exe)
         {
@@ -160,8 +160,14 @@ public static class ExternalTools
         void Line(object _, DataReceivedEventArgs e) { if (e.Data != null && (keepLine?.Invoke(e.Data) ?? true)) log?.Invoke("    " + e.Data); }
         p.OutputDataReceived += Line; p.ErrorDataReceived += Line;
         p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
+        var started = DateTime.UtcNow;
         while (!p.WaitForExit(500))
         {
+            if (timeout != null && DateTime.UtcNow - started > timeout)
+            {
+                try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                throw new TimeoutException($"{Path.GetFileName(exe)} did not finish in {timeout.Value.TotalMinutes:0.#} min and was stopped.");
+            }
             if (cancel.IsCancellationRequested)
             {
                 try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
@@ -175,7 +181,7 @@ public static class ExternalTools
 
     /// <summary>
     /// Isolation windows of a DIA data file, read by SkylineCmd into a throwaway document (never the
-    /// user's): --new + --full-scan-isolation-scheme=&lt;data file&gt;.
+    /// user's): --in=&lt;BlankDocument copy&gt; + --full-scan-isolation-scheme=&lt;data file&gt; (not --new: see BlankDocument).
     /// </summary>
     public static List<(double Start, double End)> IsolationWindows(string skylineCmd, string dataFile, string scratchDir,
                                                                    Action<string>? log, CancellationToken cancel)
@@ -184,11 +190,12 @@ public static class ExternalTools
         string doc = Path.Combine(scratchDir, $"isolation_{Guid.NewGuid():N}.sky");
         try
         {
+            File.WriteAllText(doc, BlankDocument.Sky);
             Run(skylineCmd, new[]
             {
-                "--new=" + doc, "--overwrite", "--full-scan-acquisition-method=DIA",
+                "--in=" + doc, "--full-scan-acquisition-method=DIA",
                 "--full-scan-isolation-scheme=" + dataFile, "--save",
-            }, null, cancel);
+            }, null, cancel, timeout: TimeSpan.FromMinutes(5));
             var w = SkylineInputs.IsolationWindowsFromSky(doc);
             log?.Invoke($"    {Path.GetFileName(dataFile)}: {w.Count} windows, {PyNumber.Fixed(w.Min(x => x.Start), 2)}-{PyNumber.Fixed(w.Max(x => x.End), 2)} m/z");
             return w;

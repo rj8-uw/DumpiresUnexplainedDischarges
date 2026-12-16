@@ -6,8 +6,8 @@ namespace DumpiresUnexplainedDischarges.Skyline;
 /// <summary>
 /// The tool's Run inside Skyline. The work is DocumentWorkflow (Core), which reads the DIA-NN and Feature
 /// Detection documents with SkylineCmd; the live connection says where Skyline (SkylineCmd, msconvert) is
-/// installed and, for the Skyline Import tab, sets up the open document: before the run it is saved under the
-/// chosen name with the transition settings; after the run the feature blib is added as its library, the user
+/// installed and, for the Skyline Import tab, sets up the open document: before the run a clean blank document is
+/// opened in its place under the chosen name, with the transition settings; after the run the feature blib is added as its library, the user
 /// adds the molecules (Library Explorer > Add All, which has no command-line equivalent), and the GPF files are
 /// imported as one replicate.
 /// </summary>
@@ -67,12 +67,24 @@ public sealed class ToolWorkflow
         return output;
     }
 
-    /// <summary>Before the run: save the open (blank) document as <paramref name="docPath"/> with the transition settings.</summary>
+    /// <summary>
+    /// Before the run: replace the open (blank) document with a clean one at <paramref name="docPath"/> and apply the
+    /// transition settings. Not the open document itself: File > New copies Skyline's saved defaults, which carry the
+    /// last document's spectral libraries (and the command line cannot remove a library), so Add All could pick the
+    /// wrong one. The clean document (BlankDocument) has no library.
+    /// </summary>
     public void SetUpDocument(SkylineImportSettings s, string docPath)
     {
         CheckBlankDocument();
         Directory.CreateDirectory(Path.GetDirectoryName(docPath)!);
-        Command(SkylineImportSettings.SaveAsArgs(docPath), $"Skyline: saving the open document as {docPath}");
+        // results and caches of an earlier document under this name would be picked up by the new one
+        foreach (string ext in new[] { ".skyd", ".skyl", ".sky.view" })
+        {
+            string f = Path.ChangeExtension(docPath, null) + ext;
+            if (File.Exists(f)) { File.Delete(f); _log($"  deleted the old {Path.GetFileName(f)}"); }
+        }
+        File.WriteAllText(docPath, BlankDocument.Sky);
+        Command(new[] { "--in=" + docPath, "--discard-changes" }, $"Skyline: opening a new blank document {docPath}");
         Command(s.SettingsArgs(), "Skyline: transition settings (instrument, library ions, full-scan)");
         Command(SkylineImportSettings.SaveArgs(), "Skyline: saving");
     }

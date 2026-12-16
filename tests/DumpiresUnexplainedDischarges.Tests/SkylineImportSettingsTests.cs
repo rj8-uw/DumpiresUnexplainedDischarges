@@ -82,4 +82,15 @@ public class SkylineImportSettingsTests
         }
         finally { File.Delete(f); }
     }
+
+    [Fact]
+    public void BlankDocumentHasNoLibraryAndNoTargets()
+    {
+        var x = System.Xml.Linq.XDocument.Parse(BlankDocument.Sky);
+        Assert.Equal("srm_settings", x.Root!.Name.LocalName);
+        Assert.Empty(x.Descendants("bibliospec_lite_library"));
+        Assert.Empty(x.Descendants("peptide_list"));
+        Assert.Empty(x.Descendants("measured_results"));
+        Assert.Single(x.Descendants("settings_summary"));
+    }
 }

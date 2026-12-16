@@ -12,7 +12,7 @@
 
         <TextBlock Grid.Row="0" Text="Dumpire's Unexplained Discharges" FontSize="22" FontWeight="Bold" Foreground="#1a3c6e" />
         <TextBlock Grid.Row="1" x:Name="StatusText" Margin="0,4,0,10" Foreground="#555" TextWrapping="Wrap"
-                   Text="Choose the DIA-NN document and the Feature Detection document (both saved, same GPF runs), then Run. With the Skyline import on, start from a blank document." />
+                   Text="Choose the DIA-NN document and the MS1 Feature Detection document (both saved, same GPF runs), then Run. With the Skyline import on, start from a blank document." />
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
             <Button x:Name="RunButton" Content="Run" Padding="22,4" FontWeight="Bold" Click="OnRun" />

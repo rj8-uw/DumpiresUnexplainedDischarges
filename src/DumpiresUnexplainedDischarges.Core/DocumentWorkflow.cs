@@ -33,13 +33,13 @@ public sealed class DocumentWorkflow
     {
         string diann = t.DiannInput.Trim(), feat = t.FeatureInput.Trim();
         if (diann.Length == 0) throw new InvalidOperationException("Choose the DIA-NN document (.sky) or its peptide library (.blib).");
-        if (feat.Length == 0) throw new InvalidOperationException("Choose the Feature Detection document (.sky) or its MS1 feature report (.csv).");
+        if (feat.Length == 0) throw new InvalidOperationException("Choose the MS1 Feature Detection document (.sky) or its MS1 feature report (.csv).");
         if (!File.Exists(diann)) throw new FileNotFoundException($"DIA-NN input not found: {diann}");
-        if (!File.Exists(feat)) throw new FileNotFoundException($"Feature Detection input not found: {feat}");
+        if (!File.Exists(feat)) throw new FileNotFoundException($"MS1 Feature Detection input not found: {feat}");
         if (!IsSky(diann) && !diann.EndsWith(".blib", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"DIA-NN input must be a .sky document or a .blib library: {diann}");
         if (!IsSky(feat) && !feat.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException($"Feature Detection input must be a .sky document or a .csv report: {feat}");
+            throw new InvalidOperationException($"MS1 Feature Detection input must be a .sky document or a .csv report: {feat}");
         if (diann.EndsWith(".sky.zip", StringComparison.OrdinalIgnoreCase) || feat.EndsWith(".sky.zip", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Extract the .sky.zip first (the tool reads the .sky).");
 
@@ -100,8 +100,8 @@ public sealed class DocumentWorkflow
             var onlyF = a.Except(b, StringComparer.OrdinalIgnoreCase).ToList();
             var onlyD = b.Except(a, StringComparer.OrdinalIgnoreCase).ToList();
             if (onlyF.Count > 0 || onlyD.Count > 0)
-                warnings.Add("The two documents list different data files; DIA-Umpire runs on the Feature Detection document's files." +
-                             (onlyF.Count > 0 ? " Only in Feature Detection: " + string.Join(", ", onlyF) + "." : "") +
+                warnings.Add("The two documents list different data files; DIA-Umpire runs on the MS1 Feature Detection document's files." +
+                             (onlyF.Count > 0 ? " Only in MS1 Feature Detection: " + string.Join(", ", onlyF) + "." : "") +
                              (onlyD.Count > 0 ? " Only in DIA-NN: " + string.Join(", ", onlyD) + "." : ""));
         }
         return (primary, warnings);
@@ -162,8 +162,8 @@ public sealed class DocumentWorkflow
         Directory.CreateDirectory(plan.OutputFolder);
         string P(string suffix) => Path.Combine(plan.OutputFolder, plan.RunName + suffix);
         string cmd = Path.Combine(plan.SkylineDir, "SkylineCmd.exe");
-        _log($"DIA-NN input           : {plan.DiannInput}");
-        _log($"Feature Detection input: {plan.FeatureInput}");
+        _log($"DIA-NN input              : {plan.DiannInput}");
+        _log($"MS1 Feature Detection input: {plan.FeatureInput}");
         _log($"GPF data files ({plan.DataFiles.Count}):");
         foreach (string f in plan.DataFiles) _log("  " + f);
         foreach (string w in plan.Warnings) _log("WARNING: " + w);
@@ -210,7 +210,7 @@ public sealed class DocumentWorkflow
                 var (nPep, nMol) = SkylineInputs.SplitPrecursorReport(report, other, ms1Csv);
                 File.Delete(other);
                 _log($"  {nMol:N0} MS1 feature rows" + (nPep > 0 ? $" ({nPep:N0} peptide rows ignored)" : ""));
-                if (nMol == 0) throw new InvalidOperationException($"No molecules in {Path.GetFileName(plan.FeatureInput)}: is it the Feature Detection document?");
+                if (nMol == 0) throw new InvalidOperationException($"No molecules in {Path.GetFileName(plan.FeatureInput)}: is it the MS1 Feature Detection document?");
             }
             else
             {

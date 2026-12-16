@@ -85,14 +85,14 @@ public partial class MainWindow : Window
         PathRow(RunPanel, "DIA-NN document", () => _settings.DiannInput, v => _settings.DiannInput = v, folder: false,
                 "The document made by DIA-NN Search (.sky), or a peptide library exported from it (.blib).",
                 "Skyline document or library (*.sky;*.blib)|*.sky;*.blib|All files (*.*)|*.*");
-        PathRow(RunPanel, "Feature Detection document", () => _settings.FeatureInput, v => _settings.FeatureInput = v, folder: false,
+        PathRow(RunPanel, "MS1 Feature Detection document", () => _settings.FeatureInput, v => _settings.FeatureInput = v, folder: false,
                 "The document made by Feature Detection (.sky), or its MS1 feature report (.csv: Precursor Mz, Precursor Charge, Best Retention Time, ...). " +
                 "The GPF data files come from this document (else from the DIA-NN document).",
                 "Skyline document or report (*.sky;*.csv)|*.sky;*.csv|All files (*.*)|*.*");
 
         Header(RunPanel, "Output");
         PathRow(RunPanel, "Output folder", () => _settings.OutputFolder, v => _settings.OutputFolder = v, folder: true,
-                "Empty = <Feature Detection document folder>\\unidentified_features");
+                "Empty = <MS1 Feature Detection document folder>\\unidentified_features");
         TextRow(RunPanel, "Run name", () => _settings.RunName, v => _settings.RunName = v, "Prefix of every output file (a trailing _ is dropped); empty = DIA-NN document name (without _peptides).");
         CheckRow(RunPanel, "Write the iso-center mzML (window-centre precursors, for Comet)", () => _settings.WriteIsoCenterMzml, v => _settings.WriteIsoCenterMzml = v);
         CheckRow(RunPanel, "Write Stage 1-2 diagnostic reports (large CSVs)", () => _settings.WriteDiagnosticReports, v => _settings.WriteDiagnosticReports = v);
@@ -112,7 +112,7 @@ public partial class MainWindow : Window
         {
             TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.DimGray, Margin = new Thickness(0, 0, 0, 8),
             Text = "1. Exports the peptide library (as Skyline's Export Spectral Library) and the peptide precursors from the DIA-NN document, " +
-                   "and the MS1 features from the Feature Detection document (SkylineCmd; the documents are read, never changed - save them first).\n" +
+                   "and the MS1 features from the MS1 Feature Detection document (SkylineCmd; the documents are read, never changed - save them first).\n" +
                    "2. Reads the isolation windows from the GPF data files.\n" +
                    "3. Runs DIA-Umpire (ProteoWizard, Skyline's msconvert) on each GPF file; earlier output made with the same params file is reused.\n" +
                    "4. Stage 1: removes duplicate pseudo-spectra. Stage 2: removes features matching identified peptides. " +
