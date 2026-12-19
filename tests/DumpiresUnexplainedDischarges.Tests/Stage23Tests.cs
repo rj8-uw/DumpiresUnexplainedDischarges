@@ -81,6 +81,57 @@ public class Stage3UnitTests
     }
 
     [Fact]
+    public void AssignedEntryKeepsSourceFileOfItsSpectrum()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "dud_srcfile_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            string input = Path.Combine(dir, "in.blib"), output = Path.Combine(dir, "out.blib");
+            var (mzB, intB) = Blib.PackPeaks(new[] { 100.0, 200.0 }, new[] { 1000.0, 500.0 }, compress: true);
+            using (var con = Blib.Open(input, readOnly: false))
+            {
+                using (var c = con.CreateCommand()) { c.CommandText = Blib.Schema; c.ExecuteNonQuery(); }
+                using (var c = con.CreateCommand())
+                {
+                    c.CommandText = "INSERT INTO SpectrumSourceFiles (id, fileName) VALUES (1, 'run20_Q1.mzML'), (2, 'run21_Q2.mzML')";
+                    c.ExecuteNonQuery();
+                }
+                foreach (var (id, name, fid) in new[] { (1L, "feat_A", 1L), (2L, "feat_B", 2L) })
+                {
+                    using var c = con.CreateCommand();
+                    c.CommandText = @"INSERT INTO RefSpectra (id, precursorMZ, precursorCharge, numPeaks, retentionTime, moleculeName, fileID, SpecIDinFile)
+                                      VALUES ($id, 500.0, 2, 2, 10.0, $n, $f, $n);
+                                      INSERT INTO RefSpectraPeaks (RefSpectraID, peakMZ, peakIntensity) VALUES ($id, $m, $i);";
+                    c.Parameters.AddWithValue("$id", id); c.Parameters.AddWithValue("$n", name); c.Parameters.AddWithValue("$f", fid);
+                    c.Parameters.AddWithValue("$m", mzB); c.Parameters.AddWithValue("$i", intB);
+                    c.ExecuteNonQuery();
+                }
+            }
+            var matches = new[] { "feat_A", "feat_B" }.Select(n => new Stage3Match
+            {
+                Ms2 = new Ms2Feature { Molecule = n, PrecursorMz = 500, Rt = 10, Charge = 2 },
+                Ms1 = new PrecursorFeature { PrecursorMz = 499.75, Rt = 10, Charge = 2 }, Ms1Rt = 10,
+            }).ToList();
+            Stage3.WriteAssignedBlib(input, output, matches, keepOriginals: true);
+
+            var files = new Dictionary<string, (long, long)>();
+            using (var con = Blib.Open(output, readOnly: true))
+            using (var c = con.CreateCommand())
+            {
+                c.CommandText = @"SELECT r.moleculeName, r.fileID, t.SpectrumSourceID FROM RefSpectra r
+                                  JOIN RetentionTimes t ON t.RefSpectraID = r.id WHERE r.moleculeName LIKE '%\_\_ms1\_%' ESCAPE '\'";
+                using var r = c.ExecuteReader();
+                while (r.Read()) files[r.GetString(0)] = (r.GetInt64(1), r.GetInt64(2));
+            }
+            Assert.Equal((1L, 1L), files["feat_A__ms1_499.7500_z2"]);
+            Assert.Equal((2L, 2L), files["feat_B__ms1_499.7500_z2"]);
+            Assert.Equal(2, files.Count);
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
+    [Fact]
     public void LikeEscape() => Assert.Equal(@"a\_b\%c\\d", Stage3.LikeEscape(@"a_b%c\d"));
 }
 

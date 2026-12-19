@@ -360,9 +360,8 @@ public static class Stage3
             if (!seen.Add((mol, PyNumber.Fixed(m.Ms1.PrecursorMz, 4), m.Ms1.Charge))) continue;
             if (!src.TryGetValue(mol, out var s)) { log?.Invoke($"  !  Molecule '{mol}' not found in blib -- skipping."); skipped++; continue; }
             int z = m.Ms1.Charge;
-            // Python looks the file id up under the wrong key, so every MS1-assigned entry gets the
-            // first source file; kept identical for now (see session notes).
-            long fid = fallbackFile;
+            // source file of the DIA-Umpire spectrum this entry copies
+            long fid = s.FileId > 0 ? s.FileId : fallbackFile;
             ins.Parameters["$mz"].Value = m.Ms1.PrecursorMz;
             ins.Parameters["$z"].Value = z;
             ins.Parameters["$n"].Value = s.NumPeaks;
