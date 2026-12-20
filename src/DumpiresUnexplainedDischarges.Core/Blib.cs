@@ -115,12 +115,13 @@ INSERT OR IGNORE INTO IonMobilityTypes (id, ionMobilityType) VALUES
 
     /// <summary>Stage 1 molecule name: prefix_mz(4dp)_zN_stem_scan (Python: write_feature_blib).</summary>
     public static string FeatureName(string prefix, Spectrum s) =>
-        $"{prefix}_{PyNumber.Fixed(s.PrecursorMz, 4)}_z{s.Charge}_{Path.GetFileNameWithoutExtension(s.SourceFile)}_{s.ScanId}";
+        $"{prefix.TrimEnd('_')}_{PyNumber.Fixed(s.PrecursorMz, 4)}_z{s.Charge}_{Path.GetFileNameWithoutExtension(s.SourceFile)}_{s.ScanId}";
 
     /// <summary>Write the Stage 1 feature blib (Python: write_feature_blib). RefSpectra ids are 1..n in order.</summary>
     public static (int Written, PeakSelectionStats Stats) WriteFeatureBlib(
         IReadOnlyList<Spectrum> spectra, string path, string namePrefix, FeatureMakerSettings s, bool compress = true)
     {
+        namePrefix = namePrefix.TrimEnd('_'); // names join it with "_": a trailing "_" would give "__"
         if (File.Exists(path)) File.Delete(path);
         var stats = new PeakSelectionStats();
         using var con = Open(path, readOnly: false);

@@ -331,3 +331,16 @@ public class MzmlReaderTests
         Assert.Equal(1, k.QTier); Assert.Equal(1, k.ScanId);
     }
 }
+
+public class FeatureNameTests
+{
+    private static Spectrum Spec() => new("D_run_20_4mz4-500.mzML", 1623, 399.18734, 2, 5.09, new[] { 100.0 }, new[] { 1.0 });
+
+    [Fact]
+    public void PrefixIsJoinedWithOneUnderscore() =>
+        Assert.Equal("hYE_399.1873_z2_D_run_20_4mz4-500_1623", Blib.FeatureName("hYE", Spec()));
+
+    [Fact]
+    public void TrailingUnderscoreOfPrefixIsNotDoubled() =>
+        Assert.Equal("hYE_399.1873_z2_D_run_20_4mz4-500_1623", Blib.FeatureName("hYE_", Spec()));
+}

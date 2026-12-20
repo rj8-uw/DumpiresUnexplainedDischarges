@@ -56,6 +56,25 @@ public sealed class SkylineSession : ISkylineExecutor
             return null;
         });
 
+    public bool Post(Action<ISkylineClient> action, int waitMs)
+    {
+        var pipe = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut);
+        pipe.Connect(_timeoutMs);
+        pipe.ReadMode = PipeTransmissionMode.Message;
+        var client = new SkylineJsonToolClient(pipe);
+        var call = Task.Run(() => action(new JsonClientAdapter(client)));
+        bool done = call.Wait(waitMs) || call.IsCompleted;
+        if (!done)
+        {
+            // the pending read fails once the pipe is gone; nothing waits for it
+            call.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+        }
+        try { client.Dispose(); } catch (IOException) { }
+        try { pipe.Dispose(); } catch (IOException) { }
+        if (done) call.GetAwaiter().GetResult();
+        return done;
+    }
+
     /// <summary>Forwards the <see cref="ISkylineClient"/> subset to the vendored client.</summary>
     private sealed class JsonClientAdapter : ISkylineClient
     {
@@ -72,5 +91,13 @@ public sealed class SkylineSession : ISkylineExecutor
         public string GetProcessId() => _client.GetProcessId();
 
         public DocumentStatus GetDocumentStatus() => _client.GetDocumentStatus();
+
+        public FormInfo[] GetOpenForms() => _client.GetOpenForms();
+
+        public ActionResult ClickMainMenuItem(string menuPath) => _client.ClickMainMenuItem(menuPath);
+
+        public ActionResult DismissWithCancelButton(string formId) => _client.DismissWithCancelButton(formId);
+
+        public string PerformAction(UiElementPath path, string action, object value) => _client.PerformAction(path, action, value);
     }
 }

@@ -278,6 +278,19 @@ namespace SkylineTool
 
         // --- JSON-RPC 2.0 transport ---
 
+        // --- Added for GreedyTransitionRefinement (2026-12-17; copied to DumpiresUnexplainedDischarges 2026-12-20): dialog-driving calls that Skyline 26.1's JSON
+        // service has but this vendored copy predates (signatures from the Skyline MCP server's client). ---
+        public string GetDocumentSettingsXml(string filePath) { return Call("GetDocumentSettings", filePath); }
+        public ActionResult ClickMainMenuItem(string menuPath) { return CallTyped<ActionResult>(nameof(ClickMainMenuItem), menuPath); }
+        public ActionResult SetFormValue(string formId, string controlId, string value)
+        {
+            return CallTyped<ActionResult>(nameof(SetFormValue), formId, controlId, value);
+        }
+        public string GetFormValue(string formId, string controlId) { return Call(nameof(GetFormValue), formId, controlId); }
+        public ActionResult DismissWithAcceptButton(string formId) { return CallTyped<ActionResult>(nameof(DismissWithAcceptButton), formId); }
+        public ActionResult DismissWithCancelButton(string formId) { return CallTyped<ActionResult>(nameof(DismissWithCancelButton), formId); }
+        public string PerformAction(UiElementPath path, string action, object value) { return Call(nameof(PerformAction), path, action, value); }
+
         private string Call(string method, params object[] args)
         {
             // Build JSON-RPC 2.0 request

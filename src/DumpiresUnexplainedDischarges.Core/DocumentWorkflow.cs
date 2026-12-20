@@ -156,12 +156,19 @@ public sealed class DocumentWorkflow
         }
     }
 
+    /// <summary>A section heading in the log, in the style of Pipeline's "Stage 1/2/3" headings.</summary>
+    public static void Heading(Action<string> log, string title)
+    {
+        log(new string('=', 65)); log("  " + title); log(new string('=', 65));
+    }
+
     public PipelineResult Run(ToolSettings t, Plan plan, CancellationToken cancel)
     {
         var sw = Stopwatch.StartNew();
         Directory.CreateDirectory(plan.OutputFolder);
         string P(string suffix) => Path.Combine(plan.OutputFolder, plan.RunName + suffix);
         string cmd = Path.Combine(plan.SkylineDir, "SkylineCmd.exe");
+        Heading(_log, "Inputs: peptides and MS1 features from the Skyline documents");
         _log($"DIA-NN input              : {plan.DiannInput}");
         _log($"MS1 Feature Detection input: {plan.FeatureInput}");
         _log($"GPF data files ({plan.DataFiles.Count}):");
@@ -221,6 +228,7 @@ public sealed class DocumentWorkflow
         cancel.ThrowIfCancellationRequested();
 
         // ── isolation windows ──
+        Heading(_log, "Isolation windows");
         IsolationWindows windows;
         string windowsCsv;
         if (t.IsolationWindowsCsv.Length > 0)
@@ -245,6 +253,7 @@ public sealed class DocumentWorkflow
 
         // ── DIA-Umpire ──
         string umpireDir = Path.Combine(plan.OutputFolder, "dia_umpire");
+        Heading(_log, "DIA-Umpire: pseudo-spectra from the GPF files");
         _log($"DIA-Umpire (ProteoWizard) with {plan.DiaUmpireParams} ...");
         ExternalTools.RunDiaUmpire(Path.Combine(plan.SkylineDir, "msconvert.exe"), plan.DataFiles, plan.DiaUmpireParams,
                                    umpireDir, _log, cancel);
@@ -266,6 +275,7 @@ public sealed class DocumentWorkflow
         s.DedupReportCsv = rep("_stage2dedup.csv");
         s.PrecurAssignCsv = P("_stage3assign.csv");
         var result = Pipeline.Run(s, windows, _log, cancel);
+        Heading(_log, "Feature library and mzML files written");
         _log($"Finished in {sw.Elapsed.TotalMinutes:F1} min.");
         _log($"  Peptide blib : {peptideBlib}");
         _log($"  Feature blib : {s.OutputBlib}  ({result.FinalEntries:N0} entries)");

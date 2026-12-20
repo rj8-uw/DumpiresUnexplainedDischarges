@@ -6,7 +6,7 @@
 
     <!-- Single source of truth for the assembly version. Keep in lockstep with
          src/*.App/tool-inf/info.properties `Version` at release. -->
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
 
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -160,8 +160,9 @@ public partial class MainWindow : Window
         {
             TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.DimGray, Margin = new Thickness(0, 0, 0, 8),
             Text = "At Run: the open (blank) document is saved under the name above with these settings.\n" +
-                   "After the run: the feature blib is added as the document's library, and the tool asks you to click Add All in " +
-                   "Skyline's Library Explorer (Skyline has no command for it). Then it imports the GPF files as one replicate and saves the document.",
+                   "After the run: the feature blib is added as the document's library and the tool adds its molecules with Skyline's " +
+                   "Library Explorer > Add All (about a minute; do not click in Skyline meanwhile). If that fails, it asks you to click Add All yourself. " +
+                   "Then it imports the GPF files as one replicate and saves the document.",
         });
     }
 

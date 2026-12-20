@@ -294,6 +294,23 @@ namespace SkylineTool
         public int ColumnCount { get; set; }
     }
 
+    /// <summary>Result of a dialog-driving call (added for GreedyTransitionRefinement; also used by DumpiresUnexplainedDischarges).</summary>
+    public class ActionResult
+    {
+        public bool Completed { get; set; }
+        public string Message { get; set; }
+        public string FormId { get; set; }
+    }
+
+    /// <summary>Path to a control: the form (Type "Form", Text = form id) down to the control (added for GreedyTransitionRefinement; also used by DumpiresUnexplainedDischarges).</summary>
+    public class UiElementPath
+    {
+        public UiElementPath Parent { get; set; }
+        public string Text { get; set; }
+        public int? Index { get; set; }
+        public string Type { get; set; }
+    }
+
     /// <summary>
     /// Information about an open form/window returned by GetOpenForms.
     /// </summary>
