@@ -7,7 +7,7 @@ namespace DumpiresUnexplainedDischarges.Core;
 
 public sealed class PipelineResult
 {
-    public int Stage1Spectra, Stage2Matches, Stage2Kept, Stage3Pairs, Charge1Removed, OrphansRemoved, FinalEntries, IsoCenterSpectra;
+    public int Stage1Spectra, Stage2Matches, Stage2PeptideFeatures, Stage2Kept, Stage3Pairs, Charge1Removed, OrphansRemoved, FinalEntries, IsoCenterSpectra;
     public string ParametersTxt = "", LogFile = "";
     public TimeSpan Elapsed;
 }
@@ -75,6 +75,7 @@ public static class Pipeline
                 if (matches.Count > 0)
                 {
                     int del = Stage2.CopyWithout(featureBlib, pruned, matches.Select(m => m.FeatureId).Distinct());
+                    result.Stage2PeptideFeatures = del;
                     Log($"  +  Pruned {del} matched features");
                 }
                 else File.Copy(featureBlib, pruned, true);
@@ -147,6 +148,7 @@ public static class Pipeline
             if (!string.IsNullOrWhiteSpace(s.IsoCenterMzml))
                 result.IsoCenterSpectra = MzmlWriter.WriteIsoCenter(s.OutputBlib, s.IsoCenterMzml, windows, Log);
             result.Elapsed = sw.Elapsed;
+            AppendRunResults(result.ParametersTxt, result);
             Log($"Done. ({sw.Elapsed.TotalMinutes:F1} min)");
             return result;
         }
@@ -154,6 +156,23 @@ public static class Pipeline
         {
             foreach (string t in temps) try { File.Delete(t); } catch (IOException) { }
         }
+    }
+
+    /// <summary>
+    /// Appends a "-- Run results --" section to the parameters txt.  STAGE2_PEPTIDE_FEATURES
+    /// (features removed in Stage 2 because they match a DIA-NN peptide spectrum) is read by
+    /// unknown_feature_analyst for its FASTA quality metric.
+    /// </summary>
+    public static void AppendRunResults(string parametersTxt, PipelineResult r)
+    {
+        var b = new StringBuilder("\n-- Run results --\n");
+        void P(string name, int value) => b.Append("  ").Append(name.PadRight(24)).Append(": ")
+                                            .Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
+        P("STAGE1_SPECTRA", r.Stage1Spectra);
+        P("STAGE2_PEPTIDE_FEATURES", r.Stage2PeptideFeatures);
+        P("STAGE2_KEPT", r.Stage2Kept);
+        P("FINAL_ENTRIES", r.FinalEntries);
+        File.AppendAllText(parametersTxt, b.ToString(), new UTF8Encoding(false));
     }
 
     private static string V(object? v) => v switch
