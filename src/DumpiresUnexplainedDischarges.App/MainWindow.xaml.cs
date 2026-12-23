@@ -62,10 +62,15 @@ public partial class MainWindow : Window
         ("PeptideRtTol", "Peptide exclusion RT (min)", "", true),
     };
 
+    /// <summary>The tool's version (Directory.Build.props), shown in the title bar and the log.</summary>
+    public static string ToolVersion =>
+        typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
+
     public MainWindow(string[] args)
     {
         _args = args;
         InitializeComponent();
+        Title += " " + ToolVersion;
         _settings = ToolSettings.Load();
         BuildForms();
         if (args.Length == 0 || string.IsNullOrEmpty(args[0]))
@@ -276,6 +281,7 @@ public partial class MainWindow : Window
         RunButton.IsEnabled = false; CancelButton.IsEnabled = true;
         MainTabs.SelectedItem = LogTab;
         LogBox.Clear();
+        Log($"{Title}, run started {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
         var settings = _settings;

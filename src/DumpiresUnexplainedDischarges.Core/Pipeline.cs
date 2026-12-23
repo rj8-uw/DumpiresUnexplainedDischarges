@@ -31,6 +31,7 @@ public static class Pipeline
         void Log(string m) { logFile.WriteLine(m); logFile.Flush(); log?.Invoke(m); }
         result.LogFile = logPath;
         result.ParametersTxt = WriteParametersTxt(s, windows);
+        Log($"{ToolName} {typeof(Pipeline).Assembly.GetName().Version?.ToString(3)}  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         Log($"  Parameters written to {result.ParametersTxt}");
 
         var temps = new List<string>();
